@@ -19,7 +19,9 @@ function getOrderByClause(sortBy?: string) {
     case "viewCount_desc":
       return desc(schema.bookmarks.viewCount);
     case "lastVisited_desc":
-      return desc(sql`COALESCE(${schema.bookmarks.lastVisited}, ${schema.bookmarks.createdAt})`);
+      return desc(
+        sql`COALESCE(${schema.bookmarks.lastVisited}, ${schema.bookmarks.createdAt})`
+      );
     default:
       return desc(schema.bookmarks.createdAt);
   }
@@ -39,6 +41,9 @@ export const bookmarkRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const userId = ctx.user.id;
 
+      // Ensure the is_pinned column exists
+      await ctx.db.execute(sql`ALTER TABLE bookmarks ADD COLUMN IF NOT EXISTS is_pinned BOOLEAN DEFAULT FALSE NOT NULL`);
+
       const query = ctx.db
         .select({
           id: schema.bookmarks.id,
@@ -50,6 +55,7 @@ export const bookmarkRouter = createTRPCRouter({
           lastVisited: schema.bookmarks.lastVisited,
           createdAt: schema.bookmarks.createdAt,
           isArchived: schema.bookmarks.isArchived,
+          isPinned: schema.bookmarks.isPinned,
         })
         .from(schema.bookmarks)
         .where(
@@ -275,5 +281,69 @@ export const bookmarkRouter = createTRPCRouter({
         );
 
       return { success: true };
+    }),
+
+  // Archive/Unarchive a bookmark
+  archive: protectedProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.user.id;
+
+      // Get current archive status
+      const bookmark = await ctx.db.query.bookmarks.findFirst({
+        where: and(
+          eq(schema.bookmarks.id, input.id),
+          eq(schema.bookmarks.userId, userId)
+        ),
+      });
+
+      if (!bookmark) {
+        throw new Error("Bookmark not found");
+      }
+
+      // Toggle archive status
+      await ctx.db
+        .update(schema.bookmarks)
+        .set({
+          isArchived: !bookmark.isArchived,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.bookmarks.id, input.id));
+
+      return { success: true, isArchived: !bookmark.isArchived };
+    }),
+
+  // Pin/Unpin a bookmark
+  pin: protectedProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.user.id;
+
+      // Ensure the is_pinned column exists
+      await ctx.db.execute(sql`ALTER TABLE bookmarks ADD COLUMN IF NOT EXISTS is_pinned BOOLEAN DEFAULT FALSE NOT NULL`);
+
+      // Get current pin status
+      const bookmark = await ctx.db.query.bookmarks.findFirst({
+        where: and(
+          eq(schema.bookmarks.id, input.id),
+          eq(schema.bookmarks.userId, userId)
+        ),
+      });
+
+      if (!bookmark) {
+        throw new Error("Bookmark not found");
+      }
+
+      // Toggle pin status
+      const currentPinned = (bookmark as any).isPinned || false;
+      await ctx.db
+        .update(schema.bookmarks)
+        .set({
+          isPinned: !currentPinned,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.bookmarks.id, input.id));
+
+      return { success: true, isPinned: !currentPinned };
     }),
 });

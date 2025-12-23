@@ -59,10 +59,7 @@ export function SortDropdown({ value, onValueChange }: SortDropdownProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          className="flex items-center gap-2"
-        >
+        <Button variant="outline" className="flex items-center gap-2">
           <ArrowDownUp className="h-4 w-4" />
           Sort by
           {currentOption && (

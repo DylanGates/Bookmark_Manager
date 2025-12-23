@@ -77,6 +77,7 @@ export const bookmarks = pgTable(
     aiSummary: text("ai_summary"), // OpenAI generated summary
     viewCount: integer("view_count").default(0).notNull(),
     isArchived: boolean("is_archived").default(false).notNull(),
+    isPinned: boolean("is_pinned").default(false).notNull(),
     lastVisited: timestamp("last_visited"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),

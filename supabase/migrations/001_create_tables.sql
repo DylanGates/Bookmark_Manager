@@ -127,3 +127,6 @@ CREATE TRIGGER update_bookmarks_updated_at
   BEFORE UPDATE ON bookmarks
   FOR EACH ROW
   EXECUTE FUNCTION update_updated_at_column();
+
+-- Add is_pinned column if it doesn't exist
+ALTER TABLE bookmarks ADD COLUMN IF NOT EXISTS is_pinned BOOLEAN DEFAULT FALSE NOT NULL;
