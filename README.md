@@ -3,6 +3,7 @@
 A modern, full-featured bookmark manager built with Next.js, featuring AI-powered summaries, full-text search, and automatic metadata extraction.
 
 ![Bookmark Manager Screenshot](images/screenshot.png)
+<img width="1406" height="709" alt="Screenshot 2025-12-23 at 3 44 05 AM" src="https://github.com/user-attachments/assets/049ceede-c181-4cc4-9ac1-b45c6782c1b7" />
 
 ## Features
 
