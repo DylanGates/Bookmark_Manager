@@ -1,7 +1,4 @@
 import { db } from "@/server/db";
-import * as schema from "@/server/db/schema";
-import { eq, and, desc } from "drizzle-orm";
-import { z } from "zod";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import superjson from "superjson";

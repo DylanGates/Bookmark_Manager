@@ -19,7 +19,7 @@ export const bookmarkRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const userId = ctx.user.id;
 
-      let query = ctx.db
+      const query = ctx.db
         .select({
           id: schema.bookmarks.id,
           title: schema.bookmarks.title,
