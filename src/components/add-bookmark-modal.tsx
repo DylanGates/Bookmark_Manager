@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
 
 interface AddBookmarkModalProps {
   isOpen: boolean;
@@ -18,6 +19,12 @@ export function AddBookmarkModal({ isOpen, onClose }: AddBookmarkModalProps) {
       utils.bookmark.getAll.invalidate();
       setUrl("");
       onClose();
+      toast.success("Bookmark added successfully");
+    },
+    onError: (error) => {
+      toast.error("Failed to add bookmark", {
+        description: error.message,
+      });
     },
   });
 

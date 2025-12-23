@@ -3,24 +3,11 @@ import { db } from "@/server/db";
 
 async function addIsPinnedColumn() {
   try {
-    // Check if column exists first
-    const result = await db.execute(sql`
-      SELECT column_name
-      FROM information_schema.columns
-      WHERE table_name = 'bookmarks'
-      AND column_name = 'is_pinned'
-      AND table_schema = 'public'
+    // Try to add the column - if it fails, it probably already exists
+    await db.execute(sql`
+      ALTER TABLE "bookmarks" ADD COLUMN IF NOT EXISTS "is_pinned" boolean DEFAULT false NOT NULL
     `);
-
-    if (result.rows.length === 0) {
-      // Add the column if it doesn't exist
-      await db.execute(sql`
-        ALTER TABLE "bookmarks" ADD COLUMN "is_pinned" boolean DEFAULT false NOT NULL
-      `);
-      console.log("✅ Added is_pinned column to bookmarks table");
-    } else {
-      console.log("ℹ️ is_pinned column already exists");
-    }
+    console.log("✅ Added is_pinned column to bookmarks table (or it already existed)");
   } catch (error) {
     console.error("❌ Error adding is_pinned column:", error);
   }
