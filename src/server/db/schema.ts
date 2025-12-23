@@ -21,16 +21,16 @@ export const profiles = pgTable(
     avatarUrl: text("avatar_url"),
     bio: text("bio"),
     website: text("website"),
-    
+
     // Preferences
     theme: text("theme").default("light"),
     bookmarksPerPage: integer("bookmarks_per_page").default(20),
     defaultView: text("default_view").default("grid"),
-    
+
     // Statistics
     totalBookmarks: integer("total_bookmarks").default(0),
     totalTags: integer("total_tags").default(0),
-    
+
     // Timestamps
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -56,7 +56,10 @@ export const activityLog = pgTable(
   (log) => ({
     userIdIdx: index("activity_log_user_id_idx").on(log.userId),
     createdAtIdx: index("activity_log_created_at_idx").on(log.createdAt),
-    resourceIdx: index("activity_log_resource_idx").on(log.resourceType, log.resourceId),
+    resourceIdx: index("activity_log_resource_idx").on(
+      log.resourceType,
+      log.resourceId
+    ),
   })
 );
 

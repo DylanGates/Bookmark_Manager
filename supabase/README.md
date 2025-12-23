@@ -5,9 +5,11 @@
 This migration creates the following tables for the Bookmark Manager:
 
 ### 1. **bookmarks**
+
 Main table for storing bookmarks with all metadata.
 
 **Columns:**
+
 - `id` - UUID primary key
 - `user_id` - UUID foreign key to `auth.users`
 - `title` - Text (required)
@@ -23,30 +25,37 @@ Main table for storing bookmarks with all metadata.
 - `updated_at` - Timestamp (auto-updated)
 
 ### 2. **tags**
+
 User-created tags for organizing bookmarks.
 
 **Columns:**
+
 - `id` - UUID primary key
 - `user_id` - UUID foreign key to `auth.users`
 - `name` - Text (required)
 - `created_at` - Timestamp
 
 **Constraints:**
+
 - Unique constraint on `(user_id, name)` - users can't have duplicate tag names
 
 ### 3. **bookmark_tags**
+
 Junction table for many-to-many relationship between bookmarks and tags.
 
 **Columns:**
+
 - `bookmark_id` - UUID foreign key to `bookmarks`
 - `tag_id` - UUID foreign key to `tags`
 
 **Constraints:**
+
 - Composite primary key on `(bookmark_id, tag_id)`
 
 ## Security (Row Level Security)
 
 All tables have RLS enabled with policies that ensure:
+
 - Users can only access their own data
 - All CRUD operations are restricted to the authenticated user
 - Bookmark tags inherit security from parent bookmarks
@@ -82,6 +91,7 @@ After running migrations, verify in Supabase Dashboard:
 
 1. Go to **Table Editor**
 2. You should see three tables:
+
    - `bookmarks`
    - `tags`
    - `bookmark_tags`
@@ -104,6 +114,7 @@ VALUES (
 ## Indexes
 
 The migration creates indexes for optimal query performance:
+
 - `bookmark_user_id_idx` - Fast user bookmark lookups
 - `bookmark_url_idx` - URL searches
 - `bookmark_created_at_idx` - Sorting by date

@@ -27,10 +27,14 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
           transformer: superjson,
           async headers() {
             const supabase = createClient();
-            const { data: { session } } = await supabase.auth.getSession();
-            
+            const {
+              data: { session },
+            } = await supabase.auth.getSession();
+
             return {
-              authorization: session?.access_token ? `Bearer ${session.access_token}` : "",
+              authorization: session?.access_token
+                ? `Bearer ${session.access_token}`
+                : "",
             };
           },
         }),

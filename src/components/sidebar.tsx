@@ -143,7 +143,13 @@ export function Sidebar({ className, onToggle, isOpen = false }: SidebarProps) {
 }
 
 // Export mobile toggle button component
-export function MobileMenuButton({ onClick, isOpen }: { onClick: () => void; isOpen: boolean }) {
+export function MobileMenuButton({
+  onClick,
+  isOpen,
+}: {
+  onClick: () => void;
+  isOpen: boolean;
+}) {
   return (
     <button
       onClick={onClick}

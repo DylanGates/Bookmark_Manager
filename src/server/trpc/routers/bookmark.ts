@@ -1,10 +1,29 @@
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { z } from "zod";
 import * as schema from "@/server/db/schema";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, asc, sql } from "drizzle-orm";
 import { crawlBookmark } from "@/server/services/crawler";
 import { indexBookmark } from "@/server/services/search";
 import { generateAISummary } from "@/server/services/ai";
+
+function getOrderByClause(sortBy?: string) {
+  switch (sortBy) {
+    case "createdAt_desc":
+      return desc(schema.bookmarks.createdAt);
+    case "createdAt_asc":
+      return asc(schema.bookmarks.createdAt);
+    case "title_asc":
+      return asc(schema.bookmarks.title);
+    case "title_desc":
+      return desc(schema.bookmarks.title);
+    case "viewCount_desc":
+      return desc(schema.bookmarks.viewCount);
+    case "lastVisited_desc":
+      return desc(sql`COALESCE(${schema.bookmarks.lastVisited}, ${schema.bookmarks.createdAt})`);
+    default:
+      return desc(schema.bookmarks.createdAt);
+  }
+}
 
 export const bookmarkRouter = createTRPCRouter({
   // Get all bookmarks
@@ -14,6 +33,7 @@ export const bookmarkRouter = createTRPCRouter({
         archived: z.boolean().optional(),
         tagId: z.string().uuid().optional(),
         search: z.string().optional(),
+        sortBy: z.string().optional(),
       })
     )
     .query(async ({ ctx, input }) => {
@@ -40,7 +60,7 @@ export const bookmarkRouter = createTRPCRouter({
               : undefined
           )
         )
-        .orderBy(desc(schema.bookmarks.createdAt));
+        .orderBy(getOrderByClause(input.sortBy));
 
       const bookmarks = await query;
 

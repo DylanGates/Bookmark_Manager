@@ -1,10 +1,10 @@
 "use client";
 
 import { signIn, signUp } from "../actions";
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
-export default function SignIn() {
+function SignInForm() {
   const [isSignUp, setIsSignUp] = useState(false);
   const searchParams = useSearchParams();
   const error = searchParams.get("error");
@@ -106,5 +106,13 @@ export default function SignIn() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SignIn() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SignInForm />
+    </Suspense>
   );
 }

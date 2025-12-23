@@ -1,7 +1,22 @@
 "use client";
 
-import { Eye, Calendar, MoreVertical, Pin } from "lucide-react";
+import {
+  Eye,
+  Calendar,
+  Pin,
+  ExternalLink,
+  Globe,
+  MoreVertical,
+} from "lucide-react";
 import Image from "next/image";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  CardAction,
+} from "@/components/ui/card";
 
 interface Tag {
   id: string;
@@ -32,74 +47,110 @@ export function BookmarkCard({ bookmark }: BookmarkCardProps) {
   const domain = new URL(bookmark.url).hostname.replace("www.", "");
 
   return (
-    <div className="group relative flex flex-col rounded-lg border border-gray-200 bg-white p-6 transition-shadow hover:shadow-lg">
-      {/* Header */}
-      <div className="mb-4 flex items-start gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gray-100">
-          {bookmark.favicon ? (
-            <Image
-              src={bookmark.favicon}
-              alt=""
-              width={32}
-              height={32}
-              className="rounded"
-            />
-          ) : (
-            <div className="text-xl font-semibold text-gray-400">
-              {bookmark.title[0]?.toUpperCase()}
+    <Card className="group relative overflow-hidden transition-all duration-200 hover:shadow-lg hover:border-gray-300 cursor-pointer">
+      {/* Background gradient on hover */}
+      <div className="absolute inset-0 bg-linear-to-br from-blue-50/50 to-purple-50/50 opacity-0 transition-opacity group-hover:opacity-100" />
+
+      <div className="relative">
+        <CardHeader className="pb-4">
+          {/* Favicon and Title Section */}
+          <div className="flex items-start gap-3">
+            {/* Favicon */}
+            <div className="shrink-0">
+              {bookmark.favicon ? (
+                <div className="relative h-10 w-10 overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+                  <Image
+                    src={bookmark.favicon}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = "none";
+                      const parent = target.parentElement;
+                      if (parent) {
+                        parent.innerHTML =
+                          '<div class="flex h-full w-full items-center justify-center"><Globe class="h-5 w-5 text-gray-400" /></div>';
+                      }
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-gray-50">
+                  <Globe className="h-5 w-5 text-gray-400" />
+                </div>
+              )}
+            </div>
+
+            {/* Title and Domain */}
+            <div className="flex-1 min-w-0">
+              <CardTitle className="text-lg leading-tight mb-1 line-clamp-2 group-hover:text-blue-600 transition-colors">
+                {bookmark.title || "Untitled"}
+              </CardTitle>
+              <div className="flex items-center gap-1 text-sm text-gray-500">
+                <Globe className="h-3 w-3" />
+                <span className="truncate">{domain}</span>
+                <ExternalLink className="h-3 w-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </div>
+            </div>
+          </div>
+
+          <CardAction>
+            <button className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-gray-100 rounded-full">
+              <MoreVertical className="h-4 w-4 text-gray-400" />
+            </button>
+          </CardAction>
+        </CardHeader>
+
+        <CardContent className="pt-0">
+          {/* Description */}
+          {bookmark.description && (
+            <p className="text-gray-600 text-sm leading-relaxed mb-4 line-clamp-3">
+              {bookmark.description}
+            </p>
+          )}
+
+          {/* Tags */}
+          {bookmark.tags.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {bookmark.tags.slice(0, 3).map((tag) => (
+                <span
+                  key={tag.id}
+                  className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                >
+                  {tag.name}
+                </span>
+              ))}
+              {bookmark.tags.length > 3 && (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-600 border border-gray-200">
+                  +{bookmark.tags.length - 3}
+                </span>
+              )}
             </div>
           )}
-        </div>
+        </CardContent>
 
-        <div className="min-w-0 flex-1">
-          <h3 className="mb-1 line-clamp-1 font-semibold text-gray-900">
-            {bookmark.title}
-          </h3>
-          <p className="text-sm text-gray-500">{domain}</p>
-        </div>
+        <CardFooter className="pt-4 border-t border-gray-100">
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-4 text-xs text-gray-500">
+              <div className="flex items-center gap-1">
+                <Eye className="h-3.5 w-3.5" />
+                <span>{bookmark.viewCount}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Calendar className="h-3.5 w-3.5" />
+                <span>
+                  {formatDate(bookmark.lastVisited || bookmark.createdAt)}
+                </span>
+              </div>
+            </div>
 
-        <button className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100">
-          <MoreVertical className="h-5 w-5 text-gray-400" />
-        </button>
+            <button className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-50 hover:bg-gray-100 transition-colors opacity-0 group-hover:opacity-100">
+              <Pin className="h-4 w-4 text-gray-600" />
+            </button>
+          </div>
+        </CardFooter>
       </div>
-
-      {/* Description */}
-      {bookmark.description && (
-        <p className="mb-4 line-clamp-3 text-sm text-gray-600">
-          {bookmark.description}
-        </p>
-      )}
-
-      {/* Tags */}
-      {bookmark.tags.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-2">
-          {bookmark.tags.map((tag) => (
-            <span
-              key={tag.id}
-              className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700"
-            >
-              {tag.name}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* Footer */}
-      <div className="mt-auto flex items-center gap-4 text-xs text-gray-500">
-        <div className="flex items-center gap-1">
-          <Eye className="h-4 w-4" />
-          <span>{bookmark.viewCount}</span>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <Calendar className="h-4 w-4" />
-          <span>{formatDate(bookmark.lastVisited || bookmark.createdAt)}</span>
-        </div>
-
-        <button className="ml-auto opacity-0 transition-opacity group-hover:opacity-100">
-          <Pin className="h-4 w-4" />
-        </button>
-      </div>
-    </div>
+    </Card>
   );
 }

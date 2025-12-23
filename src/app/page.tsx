@@ -4,7 +4,7 @@ import { Sidebar, MobileMenuButton } from "@/components/sidebar";
 import { SearchBar } from "@/components/search-bar";
 import { AddBookmarkButton } from "@/components/add-bookmark-button";
 import { BookmarkGrid } from "@/components/bookmark-grid";
-import { ArrowDownUp } from "lucide-react";
+import { SortDropdown } from "@/components/sort-dropdown";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -14,10 +14,11 @@ import type { User } from "@supabase/supabase-js";
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [sortBy, setSortBy] = useState("createdAt_desc");
 
   useEffect(() => {
     const supabase = createClient();
-    
+
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) {
         setUser(data.user);
@@ -39,8 +40,8 @@ export default function Home() {
           <div className="flex items-center justify-between gap-4">
             {/* Left side: Mobile menu + Search */}
             <div className="flex flex-1 items-center gap-3 lg:max-w-md">
-              <MobileMenuButton 
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+              <MobileMenuButton
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 isOpen={isMobileMenuOpen}
               />
               <div className="flex-1">
@@ -79,14 +80,11 @@ export default function Home() {
               All bookmarks
             </h1>
 
-            <button className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
-              <ArrowDownUp className="h-4 w-4" />
-              Sort by
-            </button>
+            <SortDropdown value={sortBy} onValueChange={setSortBy} />
           </div>
 
           {/* Bookmarks grid */}
-          <BookmarkGrid />
+          <BookmarkGrid sortBy={sortBy} />
         </div>
       </main>
     </div>

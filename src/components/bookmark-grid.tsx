@@ -7,12 +7,14 @@ import { Loader2 } from "lucide-react";
 interface BookmarkGridProps {
   archived?: boolean;
   tagId?: string;
+  sortBy?: string;
 }
 
-export function BookmarkGrid({ archived, tagId }: BookmarkGridProps) {
+export function BookmarkGrid({ archived, tagId, sortBy }: BookmarkGridProps) {
   const { data: bookmarks, isLoading } = trpc.bookmark.getAll.useQuery({
     archived,
     tagId,
+    sortBy,
   });
 
   if (isLoading) {
