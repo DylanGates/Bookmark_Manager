@@ -2,48 +2,39 @@
 
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 
-export async function signInWithGoogle() {
+export async function signIn(formData: FormData) {
+  const email = formData.get("email") as string;
+  const password = formData.get("password") as string;
+
   const supabase = await createClient();
-  const origin = (await headers()).get("origin");
-
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: `${origin}/auth/callback`,
-    },
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
   });
 
   if (error) {
-    console.error("Error signing in with Google:", error);
-    redirect("/auth/signin?error=oauth");
+    redirect("/auth/signin?error=invalid");
   }
 
-  if (data.url) {
-    redirect(data.url);
-  }
+  redirect("/");
 }
 
-export async function signInWithGithub() {
-  const supabase = await createClient();
-  const origin = (await headers()).get("origin");
+export async function signUp(formData: FormData) {
+  const email = formData.get("email") as string;
+  const password = formData.get("password") as string;
 
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "github",
-    options: {
-      redirectTo: `${origin}/auth/callback`,
-    },
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signUp({
+    email,
+    password,
   });
 
   if (error) {
-    console.error("Error signing in with GitHub:", error);
-    redirect("/auth/signin?error=oauth");
+    redirect("/auth/signin?error=signup");
   }
 
-  if (data.url) {
-    redirect(data.url);
-  }
+  redirect("/auth/signin?success=true");
 }
 
 export async function signOut() {
