@@ -9,12 +9,24 @@ import { useState } from "react";
 
 interface SidebarProps {
   className?: string;
+  onToggle?: (isOpen: boolean) => void;
+  isOpen?: boolean;
 }
 
-export function Sidebar({ className }: SidebarProps) {
+export function Sidebar({ className, onToggle, isOpen = false }: SidebarProps) {
   const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const { data: tags } = trpc.tag.getAll.useQuery();
+
+  // Use controlled state if provided, otherwise use internal state
+  const isMenuOpen = onToggle ? isOpen : isMobileOpen;
+  const toggleMenu = (open: boolean) => {
+    if (onToggle) {
+      onToggle(open);
+    } else {
+      setIsMobileOpen(open);
+    }
+  };
 
   const navigation = [
     { name: "Home", href: "/", icon: Home },
@@ -59,7 +71,7 @@ export function Sidebar({ className }: SidebarProps) {
                   ? "bg-gray-200 text-gray-900"
                   : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
               )}
-              onClick={() => setIsMobileOpen(false)}
+              onClick={() => toggleMenu(false)}
             >
               <Icon className="h-5 w-5" />
               {item.name}
@@ -79,7 +91,7 @@ export function Sidebar({ className }: SidebarProps) {
               key={tag.id}
               href={`/?tag=${tag.id}`}
               className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-              onClick={() => setIsMobileOpen(false)}
+              onClick={() => toggleMenu(false)}
             >
               <span className="flex items-center gap-2">
                 <input
@@ -103,23 +115,11 @@ export function Sidebar({ className }: SidebarProps) {
 
   return (
     <>
-      {/* Mobile menu button */}
-      <button
-        onClick={() => setIsMobileOpen(!isMobileOpen)}
-        className="fixed left-4 top-4 z-50 rounded-lg bg-white p-2 shadow-md lg:hidden"
-      >
-        {isMobileOpen ? (
-          <X className="h-6 w-6" />
-        ) : (
-          <Menu className="h-6 w-6" />
-        )}
-      </button>
-
       {/* Mobile sidebar overlay */}
-      {isMobileOpen && (
+      {isMenuOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/50 lg:hidden"
-          onClick={() => setIsMobileOpen(false)}
+          onClick={() => toggleMenu(false)}
         />
       )}
 
@@ -127,7 +127,7 @@ export function Sidebar({ className }: SidebarProps) {
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-40 w-64 border-r border-gray-200 bg-white p-6 transition-transform lg:translate-x-0",
-          isMobileOpen ? "translate-x-0" : "-translate-x-full",
+          isMenuOpen ? "translate-x-0" : "-translate-x-full",
           className
         )}
       >
@@ -139,5 +139,18 @@ export function Sidebar({ className }: SidebarProps) {
         {sidebarContent}
       </aside>
     </>
+  );
+}
+
+// Export mobile toggle button component
+export function MobileMenuButton({ onClick, isOpen }: { onClick: () => void; isOpen: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden"
+      aria-label="Toggle menu"
+    >
+      {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+    </button>
   );
 }

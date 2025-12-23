@@ -1,33 +1,51 @@
-import { Sidebar } from "@/components/sidebar";
+"use client";
+
+import { Sidebar, MobileMenuButton } from "@/components/sidebar";
 import { SearchBar } from "@/components/search-bar";
 import { AddBookmarkButton } from "@/components/add-bookmark-button";
 import { BookmarkGrid } from "@/components/bookmark-grid";
 import { ArrowDownUp } from "lucide-react";
 import Image from "next/image";
-import { createClient } from "@/utils/supabase/server";
+import { useState, useEffect } from "react";
+import { createClient } from "@/utils/supabase/client";
 import { redirect } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
 
-export default async function Home() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+export default function Home() {
+  const [user, setUser] = useState<User | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) {
+        setUser(data.user);
+      }
+    });
+  }, []);
 
   if (!user) {
-    redirect("/auth/signin");
+    return null; // or loading state
   }
 
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <Sidebar />
+      <Sidebar isOpen={isMobileMenuOpen} onToggle={setIsMobileMenuOpen} />
 
       <main className="flex-1 lg:ml-0">
         {/* Header */}
         <header className="border-b border-gray-200 bg-white px-6 py-4">
           <div className="flex items-center justify-between gap-4">
-            {/* Search - takes remaining space on mobile, fixed width on desktop */}
-            <div className="flex-1 lg:max-w-md">
-              <SearchBar />
+            {/* Left side: Mobile menu + Search */}
+            <div className="flex flex-1 items-center gap-3 lg:max-w-md">
+              <MobileMenuButton 
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+                isOpen={isMobileMenuOpen}
+              />
+              <div className="flex-1">
+                <SearchBar />
+              </div>
             </div>
 
             {/* Right side buttons */}
