@@ -2,6 +2,8 @@
 
 A modern, full-featured bookmark manager built with Next.js, featuring AI-powered summaries, full-text search, and automatic metadata extraction.
 
+![Bookmark Manager Screenshot](images/screenshot.png)
+
 ## Features
 
 - 🔖 **Bookmark Management** - Save, organize, and archive your bookmarks

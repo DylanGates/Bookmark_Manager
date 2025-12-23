@@ -25,7 +25,12 @@ interface ProfileModalProps {
   };
 }
 
-export function ProfileModal({ isOpen, onClose, user, profile }: ProfileModalProps) {
+export function ProfileModal({
+  isOpen,
+  onClose,
+  user,
+  profile,
+}: ProfileModalProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [bio, setBio] = useState("");
@@ -71,20 +76,20 @@ export function ProfileModal({ isOpen, onClose, user, profile }: ProfileModalPro
 
       // Upload avatar if changed
       if (avatarFile) {
-        const fileExt = avatarFile.name.split('.').pop();
+        const fileExt = avatarFile.name.split(".").pop();
         const fileName = `${user.id}-${Date.now()}.${fileExt}`;
 
         const { error: uploadError } = await supabase.storage
-          .from('avatars')
+          .from("avatars")
           .upload(fileName, avatarFile);
 
         if (uploadError) {
           throw uploadError;
         }
 
-        const { data: { publicUrl } } = supabase.storage
-          .from('avatars')
-          .getPublicUrl(fileName);
+        const {
+          data: { publicUrl },
+        } = supabase.storage.from("avatars").getPublicUrl(fileName);
 
         avatarUrl = publicUrl;
       }
@@ -238,15 +243,21 @@ export function ProfileModal({ isOpen, onClose, user, profile }: ProfileModalPro
           {/* Statistics (read-only) */}
           {profile && (
             <div className="rounded-md bg-gray-50 p-4">
-              <h3 className="text-sm font-medium text-gray-700 mb-2">Statistics</h3>
+              <h3 className="text-sm font-medium text-gray-700 mb-2">
+                Statistics
+              </h3>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="text-gray-500">Bookmarks:</span>
-                  <span className="ml-2 font-medium">{profile.totalBookmarks || 0}</span>
+                  <span className="ml-2 font-medium">
+                    {profile.totalBookmarks || 0}
+                  </span>
                 </div>
                 <div>
                   <span className="text-gray-500">Tags:</span>
-                  <span className="ml-2 font-medium">{profile.totalTags || 0}</span>
+                  <span className="ml-2 font-medium">
+                    {profile.totalTags || 0}
+                  </span>
                 </div>
               </div>
             </div>
@@ -266,7 +277,9 @@ export function ProfileModal({ isOpen, onClose, user, profile }: ProfileModalPro
               disabled={isLoading}
               className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              {isLoading && <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />}
+              {isLoading && (
+                <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />
+              )}
               {isLoading ? "Updating..." : "Update Profile"}
             </button>
           </div>

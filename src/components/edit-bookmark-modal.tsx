@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { X, Loader2 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { TagSelector } from "./tag-selector";
 
 interface Tag {
   id: string;
@@ -37,11 +38,13 @@ export function EditBookmarkModal({
 }: EditBookmarkModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const utils = trpc.useUtils();
 
   const updateBookmark = trpc.bookmark.update.useMutation({
     onSuccess: () => {
       utils.bookmark.getAll.invalidate();
+      utils.tag.getAll.invalidate();
       onClose();
       toast.success("Bookmark updated successfully");
     },
@@ -56,6 +59,7 @@ export function EditBookmarkModal({
     if (bookmark) {
       setTitle(bookmark.title);
       setDescription(bookmark.description || "");
+      setSelectedTagIds(bookmark.tags.map((tag) => tag.id));
     }
   }, [bookmark]);
 
@@ -66,6 +70,7 @@ export function EditBookmarkModal({
         id: bookmark.id,
         title: title.trim(),
         description: description.trim() || undefined,
+        tagIds: selectedTagIds,
       });
     }
   };
@@ -118,6 +123,11 @@ export function EditBookmarkModal({
               className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
             />
           </div>
+
+          <TagSelector
+            selectedTagIds={selectedTagIds}
+            onTagsChange={setSelectedTagIds}
+          />
 
           <div className="flex justify-end gap-3">
             <button

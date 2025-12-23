@@ -7,20 +7,30 @@ import { BookmarkGrid } from "@/components/bookmark-grid";
 import { SortDropdown } from "@/components/sort-dropdown";
 import { UserMenu } from "@/components/user-menu";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { redirect } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import type { User } from "@supabase/supabase-js";
+import { useSearchParams } from "next/navigation";
 
-export default function Home() {
+function HomeContent() {
   const [user, setUser] = useState<User | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [sortBy, setSortBy] = useState("createdAt_desc");
   const [searchQuery, setSearchQuery] = useState("");
+  const searchParams = useSearchParams();
+  const tagId = searchParams.get("tag");
 
   // Fetch profile data
-  const { data: profile, isLoading: isProfileLoading } = trpc.profile.get.useQuery();
+  const { data: profileData, isLoading: isProfileLoading } =
+    trpc.profile.get.useQuery();
+
+  // Fetch tag data if tagId is present
+  const { data: tagData } = trpc.tag.getById.useQuery(
+    { id: tagId! },
+    { enabled: !!tagId }
+  );
 
   useEffect(() => {
     const supabase = createClient();
@@ -67,7 +77,7 @@ export default function Home() {
               <AddBookmarkButton />
 
               {/* User menu */}
-              <UserMenu user={user} profile={profile} />
+              <UserMenu user={user} profile={profileData} />
             </div>
           </div>
         </header>
@@ -77,16 +87,37 @@ export default function Home() {
           {/* Page title and sort */}
           <div className="mb-6 flex items-center justify-between">
             <h1 className="text-2xl font-semibold text-gray-900">
-              All bookmarks
+              {tagData ? `Bookmarks tagged "${tagData.name}"` : "All bookmarks"}
             </h1>
 
             <SortDropdown value={sortBy} onValueChange={setSortBy} />
           </div>
 
           {/* Bookmarks grid */}
-          <BookmarkGrid sortBy={sortBy} search={searchQuery} />
+          <BookmarkGrid
+            sortBy={sortBy}
+            search={searchQuery}
+            tagId={tagId || undefined}
+          />
         </div>
       </main>
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+            <p className="mt-2 text-gray-600">Loading...</p>
+          </div>
+        </div>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }

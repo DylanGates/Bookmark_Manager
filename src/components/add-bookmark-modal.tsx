@@ -4,6 +4,7 @@ import { useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { TagSelector } from "./tag-selector";
 
 interface AddBookmarkModalProps {
   isOpen: boolean;
@@ -12,12 +13,15 @@ interface AddBookmarkModalProps {
 
 export function AddBookmarkModal({ isOpen, onClose }: AddBookmarkModalProps) {
   const [url, setUrl] = useState("");
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const utils = trpc.useUtils();
 
   const createBookmark = trpc.bookmark.create.useMutation({
     onSuccess: () => {
       utils.bookmark.getAll.invalidate();
+      utils.tag.getAll.invalidate();
       setUrl("");
+      setSelectedTagIds([]);
       onClose();
       toast.success("Bookmark added successfully");
     },
@@ -31,7 +35,11 @@ export function AddBookmarkModal({ isOpen, onClose }: AddBookmarkModalProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (url) {
-      createBookmark.mutate({ url, crawl: true });
+      createBookmark.mutate({
+        url,
+        tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
+        crawl: true,
+      });
     }
   };
 
@@ -69,6 +77,11 @@ export function AddBookmarkModal({ isOpen, onClose }: AddBookmarkModalProps) {
               disabled={createBookmark.isPending}
             />
           </div>
+
+          <TagSelector
+            selectedTagIds={selectedTagIds}
+            onTagsChange={setSelectedTagIds}
+          />
 
           <div className="flex justify-end gap-2">
             <button

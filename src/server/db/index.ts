@@ -8,7 +8,11 @@ if (!process.env.DATABASE_URL) {
 
 // Handle potential JSON string parsing
 let connectionString = process.env.DATABASE_URL;
-if (typeof connectionString === 'string' && connectionString.startsWith('"') && connectionString.endsWith('"')) {
+if (
+  typeof connectionString === "string" &&
+  connectionString.startsWith('"') &&
+  connectionString.endsWith('"')
+) {
   connectionString = connectionString.slice(1, -1);
 }
 

@@ -26,6 +26,22 @@ export const tagRouter = createTRPCRouter({
     return tags;
   }),
 
+  // Get a single tag by ID
+  getById: protectedProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const userId = ctx.user.id;
+
+      const tag = await ctx.db.query.tags.findFirst({
+        where: and(
+          eq(schema.tags.id, input.id),
+          eq(schema.tags.userId, userId)
+        ),
+      });
+
+      return tag;
+    }),
+
   // Create a tag
   create: protectedProcedure
     .input(
