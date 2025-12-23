@@ -1,5 +1,9 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/server/db";
+import { config } from "dotenv";
+
+// Load environment variables
+config({ path: ".env" });
 
 async function addIsPinnedColumn() {
   try {
@@ -7,7 +11,9 @@ async function addIsPinnedColumn() {
     await db.execute(sql`
       ALTER TABLE "bookmarks" ADD COLUMN IF NOT EXISTS "is_pinned" boolean DEFAULT false NOT NULL
     `);
-    console.log("✅ Added is_pinned column to bookmarks table (or it already existed)");
+    console.log(
+      "✅ Added is_pinned column to bookmarks table (or it already existed)"
+    );
   } catch (error) {
     console.error("❌ Error adding is_pinned column:", error);
   }

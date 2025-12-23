@@ -1,9 +1,9 @@
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { z } from "zod";
 import * as schema from "@/server/db/schema";
-import { eq, and, desc, asc, sql } from "drizzle-orm";
+import { eq, and, desc, asc, sql, or } from "drizzle-orm";
 import { crawlBookmark } from "@/server/services/crawler";
-import { indexBookmark } from "@/server/services/search";
+import { indexBookmark, searchBookmarks } from "@/server/services/search";
 import { generateAISummary } from "@/server/services/ai";
 
 function getOrderByClause(sortBy?: string) {
@@ -41,10 +41,20 @@ export const bookmarkRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const userId = ctx.user.id;
 
-      // Ensure the is_pinned column exists
-      await ctx.db.execute(sql`ALTER TABLE bookmarks ADD COLUMN IF NOT EXISTS is_pinned BOOLEAN DEFAULT FALSE NOT NULL`);
+      let bookmarkIds: string[] | undefined;
 
-      const query = ctx.db
+      // If search is provided, try Meilisearch first, fallback to database search
+      if (input.search && input.search.trim()) {
+        const searchResults = await searchBookmarks(input.search.trim());
+        if (searchResults.length > 0) {
+          bookmarkIds = searchResults.map((result) => result.id);
+        } else {
+          // Fallback to database search if Meilisearch returns no results or is not configured
+          // We'll filter in the query below
+        }
+      }
+
+      const baseQuery = ctx.db
         .select({
           id: schema.bookmarks.id,
           title: schema.bookmarks.title,
@@ -63,12 +73,24 @@ export const bookmarkRouter = createTRPCRouter({
             eq(schema.bookmarks.userId, userId),
             input.archived !== undefined
               ? eq(schema.bookmarks.isArchived, input.archived)
+              : undefined,
+            bookmarkIds
+              ? sql`${schema.bookmarks.id} = ANY(${bookmarkIds})`
+              : undefined,
+            input.search && !bookmarkIds
+              ? or(
+                  sql`${schema.bookmarks.title} ILIKE ${`%${input.search}%`}`,
+                  sql`${
+                    schema.bookmarks.description
+                  } ILIKE ${`%${input.search}%`}`,
+                  sql`${schema.bookmarks.url} ILIKE ${`%${input.search}%`}`
+                )
               : undefined
           )
         )
         .orderBy(getOrderByClause(input.sortBy));
 
-      const bookmarks = await query;
+      const bookmarks = await baseQuery;
 
       // Get tags for each bookmark
       const bookmarksWithTags = await Promise.all(
@@ -320,7 +342,9 @@ export const bookmarkRouter = createTRPCRouter({
       const userId = ctx.user.id;
 
       // Ensure the is_pinned column exists
-      await ctx.db.execute(sql`ALTER TABLE bookmarks ADD COLUMN IF NOT EXISTS is_pinned BOOLEAN DEFAULT FALSE NOT NULL`);
+      await ctx.db.execute(
+        sql`ALTER TABLE bookmarks ADD COLUMN IF NOT EXISTS is_pinned BOOLEAN DEFAULT FALSE NOT NULL`
+      );
 
       // Get current pin status
       const bookmark = await ctx.db.query.bookmarks.findFirst({

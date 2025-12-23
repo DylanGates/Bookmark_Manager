@@ -30,7 +30,11 @@ interface EditBookmarkModalProps {
   bookmark: Bookmark | null;
 }
 
-export function EditBookmarkModal({ isOpen, onClose, bookmark }: EditBookmarkModalProps) {
+export function EditBookmarkModal({
+  isOpen,
+  onClose,
+  bookmark,
+}: EditBookmarkModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const utils = trpc.useUtils();

@@ -15,6 +15,7 @@ export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [sortBy, setSortBy] = useState("createdAt_desc");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const supabase = createClient();
@@ -45,7 +46,7 @@ export default function Home() {
                 isOpen={isMobileMenuOpen}
               />
               <div className="flex-1">
-                <SearchBar />
+                <SearchBar onSearch={setSearchQuery} />
               </div>
             </div>
 
@@ -84,7 +85,7 @@ export default function Home() {
           </div>
 
           {/* Bookmarks grid */}
-          <BookmarkGrid sortBy={sortBy} />
+          <BookmarkGrid sortBy={sortBy} search={searchQuery} />
         </div>
       </main>
     </div>

@@ -30,16 +30,25 @@ interface BookmarkGridProps {
   archived?: boolean;
   tagId?: string;
   sortBy?: string;
+  search?: string;
 }
 
-export function BookmarkGrid({ archived, tagId, sortBy }: BookmarkGridProps) {
+export function BookmarkGrid({
+  archived,
+  tagId,
+  sortBy,
+  search,
+}: BookmarkGridProps) {
   const utils = trpc.useUtils();
   const [editModalOpen, setEditModalOpen] = useState(false);
-  const [selectedBookmark, setSelectedBookmark] = useState<Bookmark | null>(null);
+  const [selectedBookmark, setSelectedBookmark] = useState<Bookmark | null>(
+    null
+  );
 
   const { data: bookmarks, isLoading } = trpc.bookmark.getAll.useQuery({
     archived,
     tagId,
+    search,
     sortBy,
   });
 
