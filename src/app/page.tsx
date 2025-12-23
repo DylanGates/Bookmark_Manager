@@ -5,6 +5,7 @@ import { SearchBar } from "@/components/search-bar";
 import { AddBookmarkButton } from "@/components/add-bookmark-button";
 import { BookmarkGrid } from "@/components/bookmark-grid";
 import { SortDropdown } from "@/components/sort-dropdown";
+import { UserMenu } from "@/components/user-menu";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -54,21 +55,8 @@ export default function Home() {
             <div className="flex items-center gap-3">
               <AddBookmarkButton />
 
-              {/* User avatar */}
-              <button className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-gray-200">
-                {user.user_metadata?.avatar_url ? (
-                  <Image
-                    src={user.user_metadata.avatar_url}
-                    alt={user.user_metadata?.full_name || "User"}
-                    width={40}
-                    height={40}
-                  />
-                ) : (
-                  <span className="text-sm font-semibold text-gray-600">
-                    {user.email?.[0]?.toUpperCase() || "U"}
-                  </span>
-                )}
-              </button>
+              {/* User menu */}
+              <UserMenu user={user} />
             </div>
           </div>
         </header>
