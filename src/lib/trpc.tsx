@@ -5,6 +5,7 @@ import { httpBatchLink } from "@trpc/client";
 import { createTRPCReact } from "@trpc/react-query";
 import { useState } from "react";
 import superjson from "superjson";
+import { createClient } from "@/utils/supabase/client";
 
 import type { AppRouter } from "@/server/trpc/root";
 
@@ -24,6 +25,14 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
         httpBatchLink({
           url: `${getBaseUrl()}/api/trpc`,
           transformer: superjson,
+          async headers() {
+            const supabase = createClient();
+            const { data: { session } } = await supabase.auth.getSession();
+            
+            return {
+              authorization: session?.access_token ? `Bearer ${session.access_token}` : "",
+            };
+          },
         }),
       ],
     })
