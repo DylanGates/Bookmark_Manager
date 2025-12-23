@@ -31,7 +31,9 @@ export default function SignIn() {
           </div>
           <h1 className="text-2xl font-bold text-gray-900">Bookmark Manager</h1>
           <p className="mt-2 text-sm text-gray-600">
-            {isSignUp ? "Create an account" : "Sign in to manage your bookmarks"}
+            {isSignUp
+              ? "Create an account"
+              : "Sign in to manage your bookmarks"}
           </p>
         </div>
 
@@ -50,7 +52,10 @@ export default function SignIn() {
 
         <form action={isSignUp ? signUp : signIn} className="space-y-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Email
             </label>
             <input
@@ -64,7 +69,10 @@ export default function SignIn() {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="password"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Password
             </label>
             <input
@@ -91,7 +99,9 @@ export default function SignIn() {
             onClick={() => setIsSignUp(!isSignUp)}
             className="text-teal-700 hover:text-teal-800 font-medium"
           >
-            {isSignUp ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
+            {isSignUp
+              ? "Already have an account? Sign in"
+              : "Don't have an account? Sign up"}
           </button>
         </div>
       </div>
