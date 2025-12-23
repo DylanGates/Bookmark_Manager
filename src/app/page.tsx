@@ -10,6 +10,7 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { redirect } from "next/navigation";
+import { trpc } from "@/lib/trpc";
 import type { User } from "@supabase/supabase-js";
 
 export default function Home() {
@@ -17,6 +18,9 @@ export default function Home() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [sortBy, setSortBy] = useState("createdAt_desc");
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Fetch profile data
+  const { data: profile, isLoading: isProfileLoading } = trpc.profile.get.useQuery();
 
   useEffect(() => {
     const supabase = createClient();
@@ -28,8 +32,15 @@ export default function Home() {
     });
   }, []);
 
-  if (!user) {
-    return null; // or loading state
+  if (!user || isProfileLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-2 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -56,7 +67,7 @@ export default function Home() {
               <AddBookmarkButton />
 
               {/* User menu */}
-              <UserMenu user={user} />
+              <UserMenu user={user} profile={profile} />
             </div>
           </div>
         </header>

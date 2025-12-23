@@ -19,14 +19,15 @@ interface UserMenuProps {
   user: {
     id: string;
     email?: string;
-    user_metadata?: {
-      avatar_url?: string;
-      full_name?: string;
-    };
+  };
+  profile?: {
+    fullName?: string | null;
+    avatarUrl?: string | null;
+    email?: string;
   };
 }
 
-export function UserMenu({ user }: UserMenuProps) {
+export function UserMenu({ user, profile }: UserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const router = useRouter();
@@ -45,11 +46,10 @@ export function UserMenu({ user }: UserMenuProps) {
 
   const handleProfile = () => {
     setIsProfileModalOpen(true);
-    setIsOpen(false); // Close the dropdown
+    setIsOpen(false);
   };
 
   const handleSettings = () => {
-    // TODO: Open settings modal or navigate to settings page
     toast.info("Settings coming soon!");
   };
 
@@ -59,10 +59,10 @@ export function UserMenu({ user }: UserMenuProps) {
         <DropdownMenuTrigger asChild>
           <button className="flex items-center gap-2 rounded-full bg-gray-200 p-1 pr-3 hover:bg-gray-300 transition-colors">
             <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-gray-300">
-              {user.user_metadata?.avatar_url ? (
+              {profile?.avatarUrl ? (
                 <Image
-                  src={user.user_metadata.avatar_url}
-                  alt={user.user_metadata?.full_name || "User"}
+                  src={profile.avatarUrl}
+                  alt={profile?.fullName || "User"}
                   width={32}
                   height={32}
                   className="rounded-full"
@@ -80,7 +80,7 @@ export function UserMenu({ user }: UserMenuProps) {
         <DropdownMenuContent align="end" className="w-56">
           <div className="px-2 py-1.5">
             <p className="text-sm font-medium text-gray-900">
-              {user.user_metadata?.full_name || "User"}
+              {profile?.fullName || "User"}
             </p>
             <p className="text-xs text-gray-500">{user.email}</p>
           </div>
@@ -119,6 +119,7 @@ export function UserMenu({ user }: UserMenuProps) {
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}
         user={user}
+        profile={profile}
       />
     </>
   );

@@ -5,6 +5,7 @@ import { X, Loader2, User, Mail, Camera } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { toast } from "sonner";
 import Image from "next/image";
+import { trpc } from "@/lib/trpc";
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -12,27 +13,41 @@ interface ProfileModalProps {
   user: {
     id: string;
     email?: string;
-    user_metadata?: {
-      avatar_url?: string;
-      full_name?: string;
-    };
+  };
+  profile?: {
+    fullName?: string | null;
+    avatarUrl?: string | null;
+    email?: string;
+    bio?: string | null;
+    website?: string | null;
+    totalBookmarks?: number;
+    totalTags?: number;
   };
 }
 
-export function ProfileModal({ isOpen, onClose, user }: ProfileModalProps) {
+export function ProfileModal({ isOpen, onClose, user, profile }: ProfileModalProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [bio, setBio] = useState("");
+  const [website, setWebsite] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
+  // Update profile mutation
+  const updateProfileMutation = trpc.profile.update.useMutation();
+
   useEffect(() => {
-    if (user) {
-      setFullName(user.user_metadata?.full_name || "");
+    if (profile) {
+      setFullName(profile.fullName || "");
+      setEmail(profile.email || user.email || "");
+      setBio(profile.bio || "");
+      setWebsite(profile.website || "");
+      setAvatarPreview(profile.avatarUrl || null);
+    } else if (user) {
       setEmail(user.email || "");
-      setAvatarPreview(user.user_metadata?.avatar_url || null);
     }
-  }, [user]);
+  }, [profile, user]);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -52,7 +67,7 @@ export function ProfileModal({ isOpen, onClose, user }: ProfileModalProps) {
 
     try {
       const supabase = createClient();
-      let avatarUrl = user.user_metadata?.avatar_url;
+      let avatarUrl = profile?.avatarUrl;
 
       // Upload avatar if changed
       if (avatarFile) {
@@ -74,17 +89,13 @@ export function ProfileModal({ isOpen, onClose, user }: ProfileModalProps) {
         avatarUrl = publicUrl;
       }
 
-      // Update user metadata
-      const { error } = await supabase.auth.updateUser({
-        data: {
-          full_name: fullName,
-          avatar_url: avatarUrl,
-        }
+      // Update profile via tRPC
+      await updateProfileMutation.mutateAsync({
+        fullName: fullName || undefined,
+        avatarUrl: avatarUrl || undefined,
+        bio: bio || undefined,
+        website: website || undefined,
       });
-
-      if (error) {
-        throw error;
-      }
 
       toast.success("Profile updated successfully");
       onClose();
@@ -187,6 +198,59 @@ export function ProfileModal({ isOpen, onClose, user }: ProfileModalProps) {
               Email cannot be changed here. Contact support if needed.
             </p>
           </div>
+
+          {/* Bio */}
+          <div>
+            <label
+              htmlFor="bio"
+              className="mb-1 block text-sm font-medium text-gray-700"
+            >
+              Bio
+            </label>
+            <textarea
+              id="bio"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              rows={3}
+              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
+              placeholder="Tell us about yourself..."
+            />
+          </div>
+
+          {/* Website */}
+          <div>
+            <label
+              htmlFor="website"
+              className="mb-1 block text-sm font-medium text-gray-700"
+            >
+              Website
+            </label>
+            <input
+              type="url"
+              id="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
+              placeholder="https://yourwebsite.com"
+            />
+          </div>
+
+          {/* Statistics (read-only) */}
+          {profile && (
+            <div className="rounded-md bg-gray-50 p-4">
+              <h3 className="text-sm font-medium text-gray-700 mb-2">Statistics</h3>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-gray-500">Bookmarks:</span>
+                  <span className="ml-2 font-medium">{profile.totalBookmarks || 0}</span>
+                </div>
+                <div>
+                  <span className="text-gray-500">Tags:</span>
+                  <span className="ml-2 font-medium">{profile.totalTags || 0}</span>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Actions */}
           <div className="flex justify-end gap-3">
