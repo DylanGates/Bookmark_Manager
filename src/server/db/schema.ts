@@ -8,60 +8,55 @@ import {
   boolean,
   index,
   primaryKey,
+  jsonb,
 } from "drizzle-orm/pg-core";
 
-// Users table (for NextAuth)
-export const users = pgTable("users", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  name: text("name"),
-  email: text("email").notNull().unique(),
-  emailVerified: timestamp("email_verified"),
-  image: text("image"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
-
-export const accounts = pgTable(
-  "accounts",
+// Profiles table (extends Supabase auth.users)
+export const profiles = pgTable(
+  "profiles",
   {
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    type: text("type").notNull(),
-    provider: text("provider").notNull(),
-    providerAccountId: text("provider_account_id").notNull(),
-    refresh_token: text("refresh_token"),
-    access_token: text("access_token"),
-    expires_at: integer("expires_at"),
-    token_type: text("token_type"),
-    scope: text("scope"),
-    id_token: text("id_token"),
-    session_state: text("session_state"),
+    id: uuid("id").primaryKey(), // References auth.users(id)
+    email: text("email").notNull(),
+    fullName: text("full_name"),
+    avatarUrl: text("avatar_url"),
+    bio: text("bio"),
+    website: text("website"),
+    
+    // Preferences
+    theme: text("theme").default("light"),
+    bookmarksPerPage: integer("bookmarks_per_page").default(20),
+    defaultView: text("default_view").default("grid"),
+    
+    // Statistics
+    totalBookmarks: integer("total_bookmarks").default(0),
+    totalTags: integer("total_tags").default(0),
+    
+    // Timestamps
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    lastSignInAt: timestamp("last_sign_in_at"),
   },
-  (account) => ({
-    compoundKey: primaryKey({
-      columns: [account.provider, account.providerAccountId],
-    }),
+  (profile) => ({
+    emailIdx: index("profiles_email_idx").on(profile.email),
   })
 );
 
-export const sessions = pgTable("sessions", {
-  sessionToken: text("session_token").primaryKey(),
-  userId: uuid("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  expires: timestamp("expires").notNull(),
-});
-
-export const verificationTokens = pgTable(
-  "verification_tokens",
+// Activity log table
+export const activityLog = pgTable(
+  "activity_log",
   {
-    identifier: text("identifier").notNull(),
-    token: text("token").notNull(),
-    expires: timestamp("expires").notNull(),
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").notNull(), // References auth.users(id)
+    action: text("action").notNull(), // 'created', 'updated', 'deleted', 'viewed', 'archived'
+    resourceType: text("resource_type").notNull(), // 'bookmark', 'tag'
+    resourceId: uuid("resource_id"),
+    metadata: jsonb("metadata"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (vt) => ({
-    compoundKey: primaryKey({ columns: [vt.identifier, vt.token] }),
+  (log) => ({
+    userIdIdx: index("activity_log_user_id_idx").on(log.userId),
+    createdAtIdx: index("activity_log_created_at_idx").on(log.createdAt),
+    resourceIdx: index("activity_log_resource_idx").on(log.resourceType, log.resourceId),
   })
 );
 
@@ -70,9 +65,7 @@ export const bookmarks = pgTable(
   "bookmarks",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull(), // References auth.users(id)
     title: text("title").notNull(),
     url: text("url").notNull(),
     description: text("description"),
@@ -97,9 +90,7 @@ export const tags = pgTable(
   "tags",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull(), // References auth.users(id)
     name: text("name").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
@@ -127,25 +118,24 @@ export const bookmarkTags = pgTable(
 );
 
 // Relations
-export const usersRelations = relations(users, ({ many }) => ({
+export const profilesRelations = relations(profiles, ({ many }) => ({
   bookmarks: many(bookmarks),
   tags: many(tags),
-  accounts: many(accounts),
-  sessions: many(sessions),
+  activityLog: many(activityLog),
 }));
 
 export const bookmarksRelations = relations(bookmarks, ({ one, many }) => ({
-  user: one(users, {
+  profile: one(profiles, {
     fields: [bookmarks.userId],
-    references: [users.id],
+    references: [profiles.id],
   }),
   bookmarkTags: many(bookmarkTags),
 }));
 
 export const tagsRelations = relations(tags, ({ one, many }) => ({
-  user: one(users, {
+  profile: one(profiles, {
     fields: [tags.userId],
-    references: [users.id],
+    references: [profiles.id],
   }),
   bookmarkTags: many(bookmarkTags),
 }));
@@ -161,10 +151,9 @@ export const bookmarkTagsRelations = relations(bookmarkTags, ({ one }) => ({
   }),
 }));
 
-export const accountsRelations = relations(accounts, ({ one }) => ({
-  user: one(users, { fields: [accounts.userId], references: [users.id] }),
-}));
-
-export const sessionsRelations = relations(sessions, ({ one }) => ({
-  user: one(users, { fields: [sessions.userId], references: [users.id] }),
+export const activityLogRelations = relations(activityLog, ({ one }) => ({
+  profile: one(profiles, {
+    fields: [activityLog.userId],
+    references: [profiles.id],
+  }),
 }));
